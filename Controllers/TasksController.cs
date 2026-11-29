@@ -18,9 +18,14 @@ namespace TaskManagementAPI.Controllers
         }
 
         [HttpGet]
-        public async Task<IActionResult> GetTasks()
+        public async Task<IActionResult> GetTasks([FromQuery] TaskItemStatus? taskItemStatus)
         {
-            var results = await _dbContext.TaskItems.AsNoTracking().ToListAsync();
+            var query = _dbContext.TaskItems.AsNoTracking();
+            if (taskItemStatus.HasValue)
+            {
+                query = query.Where(task => task.Status == taskItemStatus.Value);
+            }
+            var results = await query.ToListAsync();
             return Ok(results);
         }
         [HttpPost]
@@ -35,7 +40,44 @@ namespace TaskManagementAPI.Controllers
             };
             _dbContext.TaskItems.Add(task);
             await _dbContext.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetTasks), task);
+            return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, task);
+        }
+        [HttpGet("{id:int}")]
+        public async Task<IActionResult> GetTaskById(int id)
+        {
+            var task = await _dbContext.TaskItems.FindAsync(id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+            return Ok(task);
+        }
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> EditTask(int id, [FromBody] TaskItemDTO taskitemDto)
+        {
+            var task = await _dbContext.TaskItems.FindAsync(id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+            task.Title = taskitemDto.Title;
+            task.Description = taskitemDto.Description;
+            task.Status = taskitemDto.Status;
+            task.DueDate = taskitemDto.DueDate;
+            await _dbContext.SaveChangesAsync();
+            return NoContent();
+        }
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> DeleteTask(int id)
+        {
+            var task = await _dbContext.TaskItems.FindAsync(id);
+            if (task == null)
+            {
+                return NotFound();
+            }
+            _dbContext.TaskItems.Remove(task);
+            await _dbContext.SaveChangesAsync();
+            return NoContent();
         }
     }
 }
