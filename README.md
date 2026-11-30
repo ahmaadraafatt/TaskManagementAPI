@@ -107,7 +107,7 @@ A successful creation returns `201 Created`, including the created task and a Lo
 1. Clone the repository:
 
 ```bash
-git clone (https://github.com/ahmaadraafatt/TaskManagementAPI.git)
+git clone https://github.com/ahmaadraafatt/TaskManagementAPI.git
 ```
 
 2. Navigate to the project directory:
